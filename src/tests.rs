@@ -351,3 +351,17 @@ fn make_relate_reader_twice() {
     assert_eq!(relate_reader_b.position(), 0);
     assert_eq!(relate_reader_a.position, relate_reader_b.position);
 }
+
+#[test]
+fn align_zero_does_not_panic() {
+    let bytes = &[0b0011_0100, 0b0101_0110];
+    let mut reader = BitReader::new(bytes);
+    assert!(reader.is_aligned(0));
+    assert_eq!(reader.align(0), Ok(()));
+    assert_eq!(reader.position(), 0);
+
+    reader.skip(3).unwrap();
+    assert!(reader.is_aligned(0));
+    assert_eq!(reader.align(0), Ok(()));
+    assert_eq!(reader.position(), 3);
+}
