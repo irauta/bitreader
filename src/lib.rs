@@ -318,6 +318,9 @@ impl<'a> BitReader<'a> {
     /// should be n-byte aligned.
     #[inline]
     pub fn is_aligned(&self, alignment_bytes: u32) -> bool {
+        if alignment_bytes == 0 {
+            return true;
+        }
         self.position % (alignment_bytes as u64 * 8) == 0
     }
 
@@ -327,6 +330,9 @@ impl<'a> BitReader<'a> {
     /// That is, `reader.align(n)` moves the cursor to the next position that
     /// is a multiple of n * 8 bits, if it's not correctly aligned already.
     pub fn align(&mut self, alignment_bytes: u32) -> Result<()> {
+        if alignment_bytes == 0 {
+            return Ok(());
+        }
         let alignment_bits = alignment_bytes as u64 * 8;
         let cur_alignment = self.position % alignment_bits;
         let bits_to_skip = (alignment_bits - cur_alignment) % alignment_bits;
