@@ -282,15 +282,14 @@ impl<'a> BitReader<'a> {
 
     /// Skip arbitrary number of bits. However, you can skip at most to the end of the byte slice.
     pub fn skip(&mut self, bit_count: u64) -> Result<()> {
-        let end_position = self.position + bit_count;
-        if end_position > (self.relative_offset + self.length) {
+        if bit_count > self.remaining() {
             return Err(BitReaderError::NotEnoughData {
                 position: self.position(),
                 length: self.length,
                 requested: bit_count,
             });
         }
-        self.position = end_position;
+        self.position += bit_count;
         Ok(())
     }
 
