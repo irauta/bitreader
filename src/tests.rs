@@ -351,3 +351,34 @@ fn make_relate_reader_twice() {
     assert_eq!(relate_reader_b.position(), 0);
     assert_eq!(relate_reader_a.position, relate_reader_b.position);
 }
+
+#[test]
+fn skip_u64_max_does_not_overflow_or_rewind() {
+    let bytes = &[0b0001_0010, 0b0011_0100];
+    let mut reader = BitReader::new(bytes);
+    reader.skip(8).unwrap();
+
+    assert_eq!(
+        reader.skip(u64::MAX),
+        Err(BitReaderError::NotEnoughData {
+            position: 8,
+            length: 16,
+            requested: u64::MAX,
+        })
+    );
+    assert_eq!(reader.position(), 8);
+
+    // Relative reader at position() == 0 with non-zero internal relative_offset:
+    // wrapping `self.position + u64::MAX` in release mode would otherwise move
+    // `self.position` below `self.relative_offset`, causing `position()` to underflow.
+    let mut rel = reader.relative_reader();
+    assert_eq!(
+        rel.skip(u64::MAX),
+        Err(BitReaderError::NotEnoughData {
+            position: 0,
+            length: 8,
+            requested: u64::MAX,
+        })
+    );
+    assert_eq!(rel.position(), 0);
+}
